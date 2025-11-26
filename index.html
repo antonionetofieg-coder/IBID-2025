@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IBID Insights 2025</title>
+    
+    <!-- React & ReactDOM -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    
+    <!-- Babel para interpretar JSX no navegador -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Fontes -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #020617; /* slate-950 */
+        }
+        /* Animação personalizada */
+        @keyframes pulse-slow {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        .animate-pulse-slow {
+            animation: pulse-slow 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        .animate-fadeIn {
+            animation: fadeIn 0.5s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        // --- ÍCONES (SVG Direto para evitar erros de importação em arquivo único) ---
+        const IconWrapper = ({ children, className, ...props }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} {...props}>
+                {children}
+            </svg>
+        );
+
+        const Trophy = (props) => <IconWrapper {...props}><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17"/><path d="M14 14.66V17"/><path d="M12 2a5 5 0 0 1 5 7c0 2.3-2 4-5 7-3-3-5-4.7-5-7a5 5 0 0 1 5-7"/></IconWrapper>;
+        const TrendingUp = (props) => <IconWrapper {...props}><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></IconWrapper>;
+        const Zap = (props) => <IconWrapper {...props}><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></IconWrapper>;
+        const MapPin = (props) => <IconWrapper {...props}><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></IconWrapper>;
+        const BookOpen = (props) => <IconWrapper {...props}><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></IconWrapper>;
+        const Building2 = (props) => <IconWrapper {...props}><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/><path d="M10 6h4"/><path d="M10 10h4"/><path d="M10 14h4"/><path d="M10 18h4"/></IconWrapper>;
+        const Globe = (props) => <IconWrapper {...props}><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></IconWrapper>;
+        const Lightbulb = (props) => <IconWrapper {...props}><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-1 1.5-2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></IconWrapper>;
+        const Briefcase = (props) => <IconWrapper {...props}><rect width="20" height="14" x="2" y="7" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></IconWrapper>;
+        const Cpu = (props) => <IconWrapper {...props}><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M15 2v2"/><path d="M15 20v2"/><path d="M2 15h2"/><path d="M2 9h2"/><path d="M20 15h2"/><path d="M20 9h2"/><path d="M9 2v2"/><path d="M9 20v2"/></IconWrapper>;
+        const Palette = (props) => <IconWrapper {...props}><circle cx="13.5" cy="6.5" r=".5"/><circle cx="17.5" cy="10.5" r=".5"/><circle cx="8.5" cy="7.5" r=".5"/><circle cx="6.5" cy="12.5" r=".5"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></IconWrapper>;
+        const ArrowUpRight = (props) => <IconWrapper {...props}><path d="M7 7h10v10"/><path d="M7 17 17 7"/></IconWrapper>;
+        const Info = (props) => <IconWrapper {...props}><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></IconWrapper>;
+        const ChevronDown = (props) => <IconWrapper {...props}><path d="m6 9 6 6 6-6"/></IconWrapper>;
+        const BarChart3 = (props) => <IconWrapper {...props}><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></IconWrapper>;
+        const Layers = (props) => <IconWrapper {...props}><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></IconWrapper>;
+        const Scale = (props) => <IconWrapper {...props}><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></IconWrapper>;
+        const Sprout = (props) => <IconWrapper {...props}><path d="M7 20h10"/><path d="M10 20c5.5-2.5.8-6.4 3-10"/><path d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.2.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z"/><path d="M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1.7-1.3 2.9-3.3 3-5.5A7 7 0 0 0 14.1 6z"/></IconWrapper>;
+        const Star = (props) => <IconWrapper {...props}><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></IconWrapper>;
+        const MousePointerClick = (props) => <IconWrapper {...props}><path d="m9 9 5 12 1.8-5.2L21 14Z"/><path d="M7.2 2.2 8 5.1"/><path d="m5.1 8-2.9-.8"/><path d="M14 4.1 12 6"/><path d="m6 12-1.9 2"/></IconWrapper>;
+        const HelpCircle = (props) => <IconWrapper {...props}><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></IconWrapper>;
+
+        // --- COMPONENTES UI ---
+
+        const Card = ({ children, className = "", onClick }) => (
+            <div 
+                onClick={onClick}
+                className={`bg-slate-800/50 backdrop-blur-md border border-slate-700/50 rounded-2xl p-6 shadow-xl transition-all duration-300 hover:border-emerald-500/30 hover:shadow-emerald-500/10 ${className}`}
+            >
+                {children}
+            </div>
+        );
+
+        const Badge = ({ children, color = "emerald" }) => {
+            const colors = {
+                emerald: "bg-emerald-500/10 text-emerald-400 border-emerald-500/20",
+                blue: "bg-blue-500/10 text-blue-400 border-blue-500/20",
+                purple: "bg-purple-500/10 text-purple-400 border-purple-500/20",
+                amber: "bg-amber-500/10 text-amber-400 border-amber-500/20",
+                rose: "bg-rose-500/10 text-rose-400 border-rose-500/20",
+                yellow: "bg-yellow-500/10 text-yellow-400 border-yellow-500/20",
+            };
+            return (
+                <span className={`px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider border ${colors[color]}`}>
+                    {children}
+                </span>
+            );
+        };
+
+        const ChartLegend = ({ items }) => (
+            <div className="flex flex-wrap gap-4 mt-6 border-t border-slate-800 pt-4">
+                <span className="text-xs text-slate-500 uppercase font-bold tracking-wider mr-2">Legenda:</span>
+                {items.map((item, idx) => (
+                    <div key={idx} className="flex items-center gap-2 text-xs text-slate-400">
+                        <div className={`w-3 h-3 rounded-full ${item.color}`}></div>
+                        <span>{item.label}</span>
+                    </div>
+                ))}
+            </div>
+        );
+
+        const ProgressBar = ({ value, max = 100, label, color = "bg-emerald-500", sublabel, highlight = false }) => {
+            const [width, setWidth] = useState(0);
+
+            useEffect(() => {
+                const timer = setTimeout(() => setWidth((value / max) * 100), 100);
+                return () => clearTimeout(timer);
+            }, [value, max]);
+
+            return (
+                <div className="mb-4 group cursor-default">
+                    <div className="flex justify-between items-end mb-1">
+                        <span className={`font-medium text-sm flex items-center gap-2 ${highlight ? 'text-yellow-400 font-bold' : 'text-slate-200'}`}>
+                            {label} {highlight && <Star className="w-3 h-3 fill-yellow-400 text-yellow-400" />}
+                        </span>
+                        <div className="text-right">
+                            <span className="text-white font-bold">{value}</span>
+                            {sublabel && <span className="text-xs text-slate-400 ml-2">{sublabel}</span>}
+                        </div>
+                    </div>
+                    <div className="w-full bg-slate-700/50 rounded-full h-3 overflow-hidden">
+                        <div 
+                            className={`h-full rounded-full transition-all duration-1000 ease-out ${color} group-hover:brightness-110 relative`}
+                            style={{ width: `${width}%` }}
+                        >
+                            <div className="absolute inset-0 bg-white/20 w-full h-full animate-pulse-slow"></div>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        // --- DADOS ---
+
+        const rankingData = [
+            { rank: "1", uf: "SP", name: "São Paulo", score: 0.872, region: "Sudeste", type: "leader" },
+            { rank: "2", uf: "SC", name: "Santa Catarina", score: 0.449, region: "Sul", type: "leader" },
+            { rank: "3", uf: "PR", name: "Paraná", score: 0.413, region: "Sul", type: "leader" },
+            { rank: "4", uf: "RJ", name: "Rio de Janeiro", score: 0.410, region: "Sudeste", type: "leader" },
+            { rank: "5", uf: "RS", name: "Rio G. do Sul", score: 0.398, region: "Sul", type: "leader" },
+            { rank: "6", uf: "MG", name: "Minas Gerais", score: 0.350, region: "Sudeste", type: "leader", note: "Último acima da média" },
+            { rank: "7", uf: "DF", name: "Distrito Federal", score: 0.275, region: "Centro-Oeste", type: "normal" },
+            { rank: "8", uf: "ES", name: "Espírito Santo", score: 0.265, region: "Sudeste", type: "normal" },
+            { rank: "9", uf: "GO", name: "Goiás", score: 0.255, region: "Centro-Oeste", type: "highlight", note: "Destaque Regional" },
+            { rank: "10", uf: "MT", name: "Mato Grosso", score: 0.245, region: "Centro-Oeste", type: "normal" },
+        ];
+
+        const pillarsData = [
+            {
+                id: "inst",
+                title: "Instituições",
+                icon: Building2,
+                desc: "Ambiente regulatório e de negócios.",
+                leader: "São Paulo",
+                insight: "Goiás surpreende na 3ª posição geral deste pilar, liderando em Ambiente Regulatório.",
+                color: "blue",
+                stats: [
+                    { label: "São Paulo (1º)", value: 0.785 },
+                    { label: "Santa Catarina (2º)", value: 0.710 },
+                    { label: "Goiás (3º)", value: 0.705, highlight: true },
+                    { label: "Amazonas (6º)", value: 0.620 },
+                ]
+            },
+            {
+                id: "cap",
+                title: "Capital Humano",
+                icon: BookOpen,
+                desc: "Educação e P&D.",
+                leader: "São Paulo",
+                insight: "Ceará (11º) se destaca em P&D (5ª posição), superando estados mais ricos.",
+                color: "purple",
+                stats: [
+                    { label: "São Paulo (1º)", value: 0.812 },
+                    { label: "Distrito Federal (2º)", value: 0.690 },
+                    { label: "Minas Gerais (5º)", value: 0.540 },
+                ]
+            },
+            {
+                id: "infra",
+                title: "Infraestrutura",
+                icon: Zap,
+                desc: "TICs, logística e energia.",
+                leader: "São Paulo",
+                insight: "Divisão clara: Sul/Sudeste/CO acima da média. Nordeste forte em Sustentabilidade.",
+                color: "amber",
+                stats: [
+                    { label: "São Paulo (1º)", value: 0.890 },
+                    { label: "Santa Catarina (2º)", value: 0.680 },
+                    { label: "Média Nacional", value: 0.450 },
+                ]
+            },
+            {
+                id: "econ",
+                title: "Economia",
+                icon: Globe,
+                desc: "Escala de mercado e investimento.",
+                leader: "São Paulo",
+                insight: "Goiás e Mato Grosso mostram força impulsionada pelo Agronegócio e Crédito.",
+                color: "emerald",
+                stats: [
+                    { label: "São Paulo (1º)", value: 0.920 },
+                    { label: "Goiás (Destaque)", value: 0.605, highlight: true },
+                    { label: "Mato Grosso (Destaque)", value: 0.610 },
+                    { label: "Distrito Federal (27º)", value: 0.150 },
+                ]
+            },
+            {
+                id: "neg",
+                title: "Negócios",
+                icon: Briefcase,
+                desc: "Sofisticação empresarial.",
+                leader: "São Paulo",
+                insight: "Paraíba (10º) surpreende em Força de Trabalho Qualificada.",
+                color: "rose",
+                stats: [
+                    { label: "São Paulo (1º)", value: 0.850 },
+                    { label: "Rio G. do Sul (2º)", value: 0.620 },
+                    { label: "Paraíba (10º)", value: 0.410 },
+                ]
+            },
+            {
+                id: "know",
+                title: "Conhecimento",
+                icon: Cpu,
+                desc: "Patentes e produção científica.",
+                leader: "São Paulo",
+                insight: "Maior abismo do ranking. SP tem 0.547 pontos a mais que o 2º lugar.",
+                color: "cyan",
+                stats: [
+                    { label: "São Paulo (1º)", value: 0.958 },
+                    { label: "Paraná (2º)", value: 0.411 },
+                    { label: "Piauí (Impacto)", value: 0.380 },
+                ]
+            },
+            {
+                id: "creat",
+                title: "Econ. Criativa",
+                icon: Palette,
+                desc: "Ativos intangíveis e marcas.",
+                leader: "São Paulo",
+                insight: "Concentração extrema. Diferença massiva entre SP e RJ (2º).",
+                color: "pink",
+                stats: [
+                    { label: "São Paulo (1º)", value: 0.986 },
+                    { label: "Rio de Janeiro (2º)", value: 0.480 },
+                    { label: "Santa Catarina (3º)", value: 0.390 },
+                ]
+            },
+        ];
+
+        const climbersData = [
+            { uf: "PR", name: "Paraná", move: "+3", desc: "6ª para 3ª. Consolidação na elite." },
+            { uf: "PB", name: "Paraíba", move: "+3", desc: "18ª para 15ª. Força em capital humano." },
+            { uf: "PI", name: "Piauí", move: "+3", desc: "21ª para 18ª. Destaque em impacto científico." },
+            { uf: "AP", name: "Amapá", move: "+2", desc: "25ª para 23ª. Evolução gradual." },
+        ];
+
+        // --- SEÇÕES ---
+
+        const HeroSection = () => (
+            <section className="relative pt-36 pb-12 px-6 text-center">
+                {/* Background Effect */}
+                <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[300px] bg-emerald-500/20 blur-[100px] rounded-full pointer-events-none"></div>
+                
+                {/* LOGO NO CANTO SUPERIOR DIREITO */}
+                <div className="absolute top-24 right-6 md:top-24 md:right-8 z-20">
+                    <img 
+                        src="https://i.postimg.cc/t700fMsF/det-senai.png" 
+                        alt="Logo DET SENAI" 
+                        className="h-12 md:h-16 w-auto opacity-90 hover:opacity-100 transition-opacity"
+                    />
+                </div>
+
+                <Badge color="emerald">Relatório INPI</Badge>
+                <h1 className="mt-6 text-4xl md:text-6xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-emerald-400 via-teal-200 to-cyan-400 mb-6 tracking-tight">
+                    IBID 2025
+                </h1>
+                <p className="text-lg md:text-xl text-slate-300 max-w-3xl mx-auto leading-relaxed mb-4">
+                    Análise Comparativa da Inovação nos Estados Brasileiros.
+                </p>
+                <p className="text-sm text-slate-400 italic max-w-2xl mx-auto">
+                    Fonte: Instituto Nacional da Propriedade Industrial (INPI) - Dados referentes ao exercício de 2025.
+                </p>
+                
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-4xl mx-auto mt-12">
+                    {/* Card 1: São Paulo */}
+                    <div className="bg-slate-800/40 border border-slate-700 p-4 rounded-xl text-left relative group hover:bg-slate-800/60 transition-colors">
+                        <div className="flex justify-between items-start mb-2">
+                            <h3 className="text-3xl font-bold text-white">SP</h3>
+                            <Trophy className="w-5 h-5 text-slate-500 group-hover:text-yellow-400 transition-colors" />
+                        </div>
+                        <p className="text-xs text-slate-400 uppercase tracking-widest font-bold">Líder Absoluto</p>
+                        <div className="mt-2 pt-2 border-t border-slate-700/50">
+                            <p className="text-[11px] text-slate-300 leading-snug">
+                                Pontuação (0.872) é <strong>3x superior</strong> à média nacional, liderando em todos os pilares.
+                            </p>
+                        </div>
+                    </div>
+
+                    {/* Card 2: Nordeste */}
+                    <div className="bg-slate-800/40 border border-slate-700 p-4 rounded-xl text-left relative group hover:bg-slate-800/60 transition-colors">
+                        <div className="flex justify-between items-start mb-2">
+                            <h3 className="text-3xl font-bold text-emerald-400">NE</h3>
+                            <TrendingUp className="w-5 h-5 text-slate-500 group-hover:text-emerald-400 transition-colors" />
+                        </div>
+                        <p className="text-xs text-slate-400 uppercase tracking-widest font-bold">Alta Eficiência</p>
+                        <div className="mt-2 pt-2 border-t border-slate-700/50">
+                            <p className="text-[11px] text-slate-300 leading-snug">
+                                Estados inovam <strong>acima do esperado</strong> para seu nível de renda (exceto AL).
+                            </p>
+                        </div>
+                    </div>
+
+                    {/* Card 3: Climbers */}
+                    <div className="bg-slate-800/40 border border-slate-700 p-4 rounded-xl text-left relative group hover:bg-slate-800/60 transition-colors">
+                        <div className="flex justify-between items-start mb-2">
+                            <h3 className="text-3xl font-bold text-cyan-400">4</h3>
+                            <ArrowUpRight className="w-5 h-5 text-slate-500 group-hover:text-cyan-400 transition-colors" />
+                        </div>
+                        <p className="text-xs text-slate-400 uppercase tracking-widest font-bold">Estados "Climbers"</p>
+                        <div className="mt-2 pt-2 border-t border-slate-700/50">
+                            <p className="text-[11px] text-slate-300 leading-snug">
+                                PR, PB, PI e AP tiveram o <strong>maior crescimento</strong> no ranking na última década.
+                            </p>
+                        </div>
+                    </div>
+
+                    {/* Card 4: Goiás */}
+                    <div className="bg-slate-800/40 border border-yellow-500/50 p-4 rounded-xl text-left relative overflow-hidden hover:bg-slate-800/60 transition-colors">
+                        <div className="absolute top-0 right-0 p-2 opacity-20"><Star className="text-yellow-400" /></div>
+                        <div className="flex justify-between items-start mb-2 relative z-10">
+                            <h3 className="text-3xl font-bold text-yellow-400">GO</h3>
+                            <MapPin className="w-5 h-5 text-yellow-500/50" />
+                        </div>
+                        <p className="text-xs text-slate-300 uppercase tracking-widest font-bold relative z-10">9ª Posição</p>
+                        <div className="mt-2 pt-2 border-t border-slate-700/50 relative z-10">
+                            <p className="text-[11px] text-slate-300 leading-snug">
+                                Liderança no <strong>Centro-Oeste</strong> (após DF) e destaque nacional em regulação.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        );
+
+        const RankingSection = () => (
+            <section className="py-12 px-4 md:px-8 max-w-6xl mx-auto">
+                <div className="mb-10">
+                    <div className="flex items-center gap-3 mb-4">
+                        <Trophy className="text-emerald-400 w-8 h-8" />
+                        <h2 className="text-3xl md:text-4xl font-bold text-white">Ranking Top 10</h2>
+                    </div>
+                    <p className="text-slate-300 text-lg leading-relaxed max-w-4xl border-l-4 border-emerald-500/30 pl-6">
+                        Com base nos dados consolidados do <strong>Índice Brasil de Inovação e Desenvolvimento (IBID) 2025</strong>, apresentamos o panorama atual da competitividade estadual. Este ranking não apenas classifica os estados, mas revela a maturidade de seus ecossistemas de inovação. Abaixo, destacamos as 10 unidades federativas com melhor desempenho, onde <strong>Goiás</strong> figura na 9ª posição, consolidando-se como uma força emergente no cenário nacional.
+                    </p>
+                </div>
+                
+                <div className="grid md:grid-cols-12 gap-8">
+                    {/* Gráfico de Barras Principal */}
+                    <div className="md:col-span-7 space-y-4">
+                        {rankingData.map((state, index) => (
+                            <div key={state.uf} className="relative group">
+                                <div className="flex items-center gap-3 mb-1">
+                                    <span className={`flex items-center justify-center w-6 h-6 rounded-full font-bold text-xs
+                                        ${state.type === 'highlight' 
+                                            ? 'bg-yellow-500 text-slate-900 ring-2 ring-yellow-400' 
+                                            : 'bg-slate-700 text-slate-400'}`
+                                    }>
+                                        {state.rank}
+                                    </span>
+                                    <span className={`text-sm md:text-base font-medium ${state.type === 'highlight' ? 'text-yellow-400' : 'text-slate-100'}`}>
+                                        {state.name}
+                                    </span>
+                                    {state.note && (
+                                        <span className="text-[10px] bg-slate-800 border border-slate-600 px-1.5 py-0.5 rounded text-slate-400 hidden sm:inline-block">
+                                            {state.note}
+                                        </span>
+                                    )}
+                                    <span className={`ml-auto font-mono text-sm font-bold ${state.type === 'highlight' ? 'text-yellow-400' : 'text-emerald-400'}`}>
+                                        {state.score.toFixed(3)}
+                                    </span>
+                                </div>
+                                <div className="h-3 bg-slate-800 rounded-full overflow-hidden mb-3">
+                                    <div 
+                                        className={`h-full rounded-full relative group-hover:brightness-110 transition-all duration-500
+                                            ${state.type === 'highlight' 
+                                                ? 'bg-gradient-to-r from-yellow-600 to-yellow-400' 
+                                                : 'bg-gradient-to-r from-emerald-600 to-teal-400'}`
+                                        }
+                                        style={{ width: `${(state.score / 0.9) * 100}%` }}
+                                    ></div>
+                                </div>
+                            </div>
+                        ))}
+                        
+                        <div className="mt-6 pt-4 border-t border-slate-800">
+                            <div className="flex items-center gap-2 opacity-50 mb-1">
+                                <span className="text-sm text-slate-400">Média Nacional (0.280)</span>
+                            </div>
+                            <div className="h-1 bg-slate-700 rounded-full overflow-hidden opacity-50 relative">
+                                <div className="absolute left-[31%] h-3 w-0.5 bg-white -top-1"></div>
+                            </div>
+                            <p className="text-xs text-slate-500 mt-1 italic">
+                                Fonte: Dados IBID 2025. Apenas 6 estados superam a média nacional. Goiás (0.255) lidera o "segundo pelotão".
+                            </p>
+                        </div>
+
+                        {/* Legenda Visual */}
+                        <ChartLegend items={[
+                            { label: 'Líderes (Acima da Média)', color: 'bg-emerald-500' },
+                            { label: 'Destaque Regional (Centro-Oeste)', color: 'bg-yellow-500' },
+                            { label: 'Demais Estados', color: 'bg-teal-800' }
+                        ]} />
+                    </div>
+
+                    {/* Cards de Destaque e Análise */}
+                    <div className="md:col-span-5 flex flex-col gap-4">
+                        <Card className="flex-1 bg-gradient-to-br from-yellow-900/20 to-slate-900 border-yellow-500/20">
+                            <h3 className="text-lg font-bold text-yellow-400 mb-2 flex items-center gap-2">
+                                <Star className="w-5 h-5 fill-yellow-400" />
+                                Goiás em Foco (9º)
+                            </h3>
+                            <p className="text-slate-300 text-sm leading-relaxed mb-4">
+                                Posicionado estrategicamente no Top 10, <strong>Goiás</strong> é o destaque do Centro-Oeste no IBID 2025. 
+                                Sua posição reflete a solidez institucional e econômica, permitindo que o estado compita diretamente com economias tradicionais.
+                            </p>
+                            <div className="flex items-center gap-2 text-xs text-yellow-500 font-semibold bg-yellow-500/10 p-2 rounded-lg">
+                                <ArrowUpRight className="w-4 h-4" />
+                                Próximo passo: Superar a média nacional
+                            </div>
+                        </Card>
+
+                        <Card className="flex-1 bg-gradient-to-br from-slate-800 to-slate-900 border-none">
+                            <h3 className="text-lg font-bold text-white mb-2 flex items-center gap-2">
+                                <TrendingUp className="w-5 h-5 text-amber-400" />
+                                A Elite da Inovação
+                            </h3>
+                            <p className="text-slate-400 text-sm leading-relaxed">
+                                Apenas 6 estados (SP, SC, PR, RJ, RS, MG) superaram a média nacional em 2025. O Distrito Federal (7º) caiu para abaixo da média, aproximando-se do grupo liderado por ES e GO.
+                            </p>
+                        </Card>
+                    </div>
+                </div>
+            </section>
+        );
+
+        const GoiasSection = () => (
+            <section className="py-12 px-4 md:px-8 max-w-6xl mx-auto">
+                <div className="mb-10 md:text-left">
+                    <h2 className="text-2xl md:text-3xl font-bold text-white mb-4 flex items-center gap-2">
+                        <Info className="w-6 h-6 text-yellow-400" />
+                        Zoom Regional: A Força do Centro-Oeste
+                    </h2>
+                    <p className="text-slate-300 text-lg leading-relaxed max-w-4xl border-l-4 border-yellow-500/30 pl-6">
+                        Aprofundando a análise dos dados do <strong>IBID 2025</strong>, encontramos destaques regionais que merecem atenção especial. 
+                        Esta seção foca no estado de Goiás, que demonstra como a solidez institucional pode impulsionar a inovação fora dos grandes eixos tradicionais. 
+                        Os dados deste período apontam para uma estratégia bem-sucedida de governança e aproveitamento de vocações econômicas locais.
+                    </p>
+                </div>
+
+                <div className="relative rounded-3xl overflow-hidden bg-gradient-to-r from-emerald-900/40 to-slate-900/40 border border-emerald-500/20 p-8 md:p-12">
+                    <div className="absolute top-0 right-0 p-12 opacity-5 pointer-events-none">
+                        <Scale className="w-64 h-64 text-emerald-400" />
+                    </div>
+                    
+                    <div className="relative z-10">
+                        <div className="flex flex-col md:flex-row gap-8 items-start">
+                            <div className="flex-1">
+                                <Badge color="yellow">Destaque Regional</Badge>
+                                <h2 className="text-3xl md:text-4xl font-bold text-white mt-4 mb-4">
+                                    Goiás: Potência Institucional
+                                </h2>
+                                <p className="text-slate-300 text-lg leading-relaxed mb-6">
+                                    O coração do Centro-Oeste se consolida como referência nacional em governança. 
+                                    Goiás alcançou a <strong className="text-yellow-400">3ª posição geral no pilar Instituições</strong>, 
+                                    superando grandes economias tradicionais.
+                                </p>
+                                
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    <div className="bg-slate-800/50 p-4 rounded-xl border border-yellow-500/30 flex items-start gap-3">
+                                        <div className="bg-yellow-500/20 p-2 rounded-lg">
+                                            <Scale className="w-6 h-6 text-yellow-400" />
+                                        </div>
+                                        <div>
+                                            <h4 className="text-white font-bold text-lg">1º Lugar</h4>
+                                            <p className="text-sm text-slate-400">Ambiente Regulatório</p>
+                                        </div>
+                                    </div>
+                                    
+                                    <div className="bg-slate-800/50 p-4 rounded-xl border border-yellow-500/30 flex items-start gap-3">
+                                        <div className="bg-yellow-500/20 p-2 rounded-lg">
+                                            <Sprout className="w-6 h-6 text-yellow-400" />
+                                        </div>
+                                        <div>
+                                            <h4 className="text-white font-bold text-lg">Força Econômica</h4>
+                                            <p className="text-sm text-slate-400">Impulsionado pelo Agronegócio</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div className="w-full md:w-1/3 bg-slate-900/50 rounded-2xl p-6 border border-slate-700/50">
+                                <h3 className="text-sm font-semibold text-slate-400 uppercase tracking-widest mb-4">Performance em Destaque</h3>
+                                
+                                <div className="space-y-6">
+                                    <div>
+                                        <div className="flex justify-between text-sm mb-1">
+                                            <span className="text-white">Instituições</span>
+                                            <span className="text-yellow-400 font-bold">3º do Brasil</span>
+                                        </div>
+                                        <div className="h-2 bg-slate-700 rounded-full">
+                                            <div className="h-full bg-yellow-500 rounded-full shadow-[0_0_10px_rgba(234,179,8,0.5)]" style={{width: '85%'}}></div>
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <div className="flex justify-between text-sm mb-1">
+                                            <span className="text-white">Crédito & Investimento</span>
+                                            <span className="text-yellow-400 font-bold">Alto Desempenho</span>
+                                        </div>
+                                        <div className="h-2 bg-slate-700 rounded-full">
+                                            <div className="h-full bg-yellow-500 rounded-full shadow-[0_0_10px_rgba(234,179,8,0.5)]" style={{width: '75%'}}></div>
+                                        </div>
+                                    </div>
+                                    
+                                    <p className="text-xs text-slate-500 italic mt-4 flex items-start gap-1">
+                                        <HelpCircle className="w-3 h-3 mt-0.5" />
+                                        <span>"A estabilidade regulatória de Goiás (2025) é um diferencial competitivo que atrai investimentos de longo prazo."</span>
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        );
+
+        const PillarsSection = () => {
+            const [activePillar, setActivePillar] = useState(pillarsData[0]);
+
+            return (
+                <section className="py-12 bg-slate-900/50 border-y border-slate-800">
+                    <div className="max-w-6xl mx-auto px-4">
+                        <div className="text-center mb-12 max-w-4xl mx-auto">
+                            <Badge color="purple">Metodologia e Diagnóstico</Badge>
+                            <h2 className="text-3xl md:text-4xl font-bold text-white mt-4 mb-6">Os 7 Pilares da Inovação</h2>
+                            <p className="text-slate-300 text-lg leading-relaxed border-b border-slate-800 pb-6">
+                                Para compreender a nota final de cada estado, o <strong>IBID 2025</strong> decompõe a inovação em sete pilares fundamentais, seguindo metodologia internacional.
+                                Esta abordagem didática permite identificar exatamente onde cada estado se destaca ou precisa melhorar.
+                                Navegue pelos ícones abaixo para explorar os dados deste ano em dimensões que vão desde a Infraestrutura até a Economia Criativa.
+                            </p>
+                        </div>
+
+                        <div className="flex flex-col lg:flex-row gap-8">
+                            {/* Navegação Vertical (Desktop) / Horizontal (Mobile) */}
+                            <div className="flex flex-col lg:w-1/4">
+                                
+                                {/* Visual Cue for Interactivity */}
+                                <div className="flex items-center gap-2 mb-4 text-emerald-400/90 text-sm font-bold uppercase tracking-wider animate-pulse">
+                                    <MousePointerClick className="w-5 h-5" />
+                                    <span>Selecione uma dimensão:</span>
+                                </div>
+
+                                <div className="flex lg:flex-col overflow-x-auto lg:overflow-visible gap-3 pb-4 lg:pb-0">
+                                    {pillarsData.map((pillar) => (
+                                        <button
+                                            key={pillar.id}
+                                            onClick={() => setActivePillar(pillar)}
+                                            className={`flex items-center gap-3 p-4 rounded-xl border transition-all min-w-[160px] lg:min-w-0 text-left
+                                                ${activePillar.id === pillar.id 
+                                                    ? 'bg-slate-800 border-emerald-500/50 text-white shadow-lg shadow-emerald-900/20' 
+                                                    : 'bg-transparent border-transparent hover:bg-slate-800/50 text-slate-400'
+                                                }`}
+                                        >
+                                            <pillar.icon className={`w-5 h-5 ${activePillar.id === pillar.id ? 'text-emerald-400' : 'text-slate-500'}`} />
+                                            <span className="font-medium text-sm">{pillar.title}</span>
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+
+                            {/* Conteúdo Dinâmico */}
+                            <div className="flex-1">
+                                <Card className="h-full bg-slate-800 border-slate-700 animate-fadeIn">
+                                    <div className="flex items-start justify-between mb-6">
+                                        <div>
+                                            <div className="flex items-center gap-3 mb-2">
+                                                <div className={`p-2 rounded-lg bg-${activePillar.color}-500/20`}>
+                                                    <activePillar.icon className={`w-6 h-6 text-${activePillar.color}-400`} />
+                                                </div>
+                                                <h3 className="text-2xl font-bold text-white">{activePillar.title}</h3>
+                                            </div>
+                                            <p className="text-slate-400 text-sm max-w-lg">{activePillar.desc}</p>
+                                        </div>
+                                        <div className="text-right hidden sm:block">
+                                            <span className="text-xs text-slate-500 uppercase tracking-widest">Líder</span>
+                                            <p className="text-emerald-400 font-bold text-lg">{activePillar.leader}</p>
+                                        </div>
+                                    </div>
+
+                                    <div className="grid md:grid-cols-2 gap-8 mt-8">
+                                        <div className="space-y-6">
+                                            <h4 className="text-sm font-semibold text-slate-300 uppercase tracking-wider flex items-center gap-2">
+                                                <BarChart3 className="w-4 h-4" /> Comparativo
+                                            </h4>
+                                            <div>
+                                                {activePillar.stats.map((stat, i) => (
+                                                    <ProgressBar 
+                                                        key={i}
+                                                        label={stat.label} 
+                                                        value={stat.value} 
+                                                        max={1} 
+                                                        color={stat.highlight ? "bg-yellow-500" : `bg-${activePillar.color}-500`}
+                                                        highlight={stat.highlight}
+                                                    />
+                                                ))}
+                                            </div>
+                                            <p className="text-[10px] text-slate-500 italic">
+                                                * Escala normalizada de 0 a 1, onde 1 representa a melhor performance nacional.
+                                            </p>
+                                        </div>
+                                        
+                                        <div className="bg-slate-900/50 rounded-xl p-5 border border-slate-700/50">
+                                            <h4 className="text-sm font-semibold text-white mb-3 flex items-center gap-2">
+                                                <Lightbulb className="w-4 h-4 text-yellow-400" /> Insight Chave
+                                            </h4>
+                                            <p className="text-slate-300 italic leading-relaxed">
+                                                "{activePillar.insight}"
+                                            </p>
+                                            
+                                            <div className="mt-6 pt-6 border-t border-slate-800">
+                                                <div className="flex justify-between items-center text-xs text-slate-500">
+                                                    <span>Amplitude do Pilar</span>
+                                                    <span>Alta Disparidade</span>
+                                                </div>
+                                                <div className="h-1.5 bg-slate-700 rounded-full mt-2 w-full">
+                                                    <div className="h-full bg-slate-500 rounded-full" style={{width: activePillar.id === 'know' || activePillar.id === 'creat' ? '90%' : '40%'}}></div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </Card>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            );
+        };
+
+        const ClimbersSection = () => (
+            <section className="py-16 px-4 max-w-6xl mx-auto">
+                <div className="mb-12">
+                    <div className="flex flex-col md:flex-row items-end justify-between gap-6 mb-6">
+                        <div className="max-w-3xl">
+                            <div className="flex items-center gap-3 mb-4">
+                                <TrendingUp className="text-blue-400 w-8 h-8" />
+                                <h2 className="text-3xl md:text-4xl font-bold text-white">Trajetórias de Ascensão (2015-2025)</h2>
+                            </div>
+                            <p className="text-slate-300 text-lg leading-relaxed border-l-4 border-blue-500/30 pl-6">
+                                A inovação é um processo contínuo. Por isso, além do retrato de <strong>2025</strong>, o IBID analisa a série histórica da última década (2015-2025). 
+                                Nesta seção, identificamos os <strong>"Climbers"</strong> — estados que apresentaram o crescimento mais consistente e acelerado no período. 
+                                Estes dados revelam quem está ganhando impulso e construindo as bases para o futuro.
+                            </p>
+                        </div>
+                        <Badge color="blue">Destaques da Década</Badge>
+                    </div>
+                </div>
+
+                <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    {climbersData.map((climber) => (
+                        <div key={climber.uf} className="group relative bg-slate-800 border border-slate-700 rounded-xl p-6 overflow-hidden hover:-translate-y-1 transition-transform duration-300">
+                            <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
+                                <ArrowUpRight className="w-20 h-20 text-emerald-400" />
+                            </div>
+                            
+                            <div className="flex items-end gap-3 mb-4">
+                                <h3 className="text-4xl font-bold text-white">{climber.uf}</h3>
+                                <span className="text-emerald-400 font-bold mb-1 bg-emerald-500/10 px-2 py-0.5 rounded text-sm">{climber.move}</span>
+                            </div>
+                            
+                            <h4 className="text-lg font-medium text-slate-200 mb-2">{climber.name}</h4>
+                            <p className="text-sm text-slate-400 leading-snug">{climber.desc}</p>
+                        </div>
+                    ))}
+                </div>
+            </section>
+        );
+
+        const Footer = () => (
+            <footer className="py-10 border-t border-slate-800 bg-slate-900 text-center">
+                <div className="max-w-4xl mx-auto px-4">
+                    <h3 className="text-white font-bold text-lg mb-4">Implicações Estratégicas</h3>
+                    <div className="grid md:grid-cols-3 gap-6 text-sm text-slate-400 mb-10 text-left">
+                        <div>
+                            <strong className="text-emerald-400 block mb-1">Líderes</strong>
+                            Focar em sofisticação tecnológica e internacionalização para não estagnar.
+                        </div>
+                        <div>
+                            <strong className="text-yellow-400 block mb-1">Centro-Oeste (Goiás)</strong>
+                            Aproveitar a força institucional e do agronegócio para alavancar outros setores.
+                        </div>
+                        <div>
+                            <strong className="text-rose-400 block mb-1">Em Desenvolvimento</strong>
+                            Prioridade absoluta no básico: Capital Humano e Infraestrutura digital.
+                        </div>
+                    </div>
+                    <p className="text-slate-600 text-xs">
+                        © 2025 Infográfico Interativo IBID. Baseado nos dados do Instituto Nacional da Propriedade Industrial (INPI).<br/>
+                        Metodologia alinhada ao Global Innovation Index (GII).
+                    </p>
+                    <p className="text-slate-500 text-xs mt-4 font-medium border-t border-slate-800 pt-4 inline-block">
+                        Elaborado por: Antonio Balduino Neto - Especialista em Foresight Estratégico e Design de Futuros
+                    </p>
+                </div>
+            </footer>
+        );
+
+        // --- APP PRINCIPAL ---
+
+        function App() {
+            return (
+                <div className="min-h-screen bg-slate-950 text-slate-200 font-sans selection:bg-emerald-500/30">
+                    {/* Navigation Bar Simples */}
+                    <nav className="border-b border-slate-800 bg-slate-900/80 backdrop-blur fixed w-full z-50">
+                        <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+                            <div className="flex items-center gap-2">
+                                <Layers className="text-emerald-400 w-6 h-6" />
+                                <span className="font-bold text-white tracking-tight">IBID Insights</span>
+                            </div>
+                            <div className="hidden md:flex gap-6 text-sm font-medium text-slate-400">
+                                <span className="hover:text-emerald-400 cursor-pointer transition-colors">Ranking</span>
+                                <span className="hover:text-emerald-400 cursor-pointer transition-colors">Pilares</span>
+                                <span className="hover:text-emerald-400 cursor-pointer transition-colors">Análise</span>
+                            </div>
+                        </div>
+                    </nav>
+
+                    <main>
+                        <HeroSection />
+                        <RankingSection />
+                        <GoiasSection />
+                        <PillarsSection />
+                        <ClimbersSection />
+                    </main>
+
+                    <Footer />
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
